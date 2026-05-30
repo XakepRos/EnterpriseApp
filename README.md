@@ -26,47 +26,46 @@ A production-grade ASP.NET Core 8 REST API demonstrating enterprise patterns:
 
 ---
 
-## Quick Start (Visual Studio)
+## Quick Start (Local Setup Visual Studio)
 
 ### Prerequisites
-- Visual Studio 2022 (v17.8+)
+- Visual Studio 2026 (v18.6.2)
 - .NET 8 SDK
-- SQL Server LocalDB (ships with VS) or SQL Server 2019+
+- PostgreSQL installed & running
+- Optional: SQL Server LocalDB (ships with VS) or SQL Server 2019+
 
 ### Steps
 
-1. **Open solution**
-   ```
-   File → Open → Solution → EnterpriseApp.sln
-   ```
+**Clone solution**
+- git clone
+- cd EnterpriseApp
 
-2. **Update connection string** in `EnterpriseApp.API/appsettings.Development.json`:
-   ```json
-   "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=EnterpriseAppDb;..."
-   ```
+**Configure connection string**
+- Update EnterpriseApp.API/appsettings.json
+  
+**Create PostgreSQL database**
+- Example: EnterpriseAppDb
 
-3. **Generate EF Core migration** (Package Manager Console, set Infrastructure as default project):
-   ```powershell
-   Add-Migration InitialCreate -Project EnterpriseApp.Infrastructure -StartupProject EnterpriseApp.API
-   Update-Database -Project EnterpriseApp.Infrastructure -StartupProject EnterpriseApp.API
-   ```
-   OR via CLI:
-   ```bash
-   dotnet ef migrations add InitialCreate --project EnterpriseApp.Infrastructure --startup-project EnterpriseApp.API
-   dotnet ef database update --project EnterpriseApp.Infrastructure --startup-project EnterpriseApp.API
-   ```
+**Run stored procedure script**
+- Execute:
+RefactoredPostgresStoreProcedure.sql
 
-4. **Run stored procedures** against your DB:
-   ```
-   EnterpriseApp.Infrastructure/Data/StoredProcedures/StoredProcedures.sql
-   ```
+**Install dependencies**
+dotnet restore
 
-5. **Press F5** — the app auto-seeds roles and an admin user, then opens Swagger at:
-   ```
-   https://localhost:7001/swagger
-   ```
+**Apply migrations**
+dotnet ef database update --project EnterpriseApp.Infrastructure --startup-project EnterpriseApp.API
 
----
+**Run API**
+dotnet run --project EnterpriseApp.API
+
+**Open Swagger**
+https://localhost:<port>/swagger
+
+**Auto-seeding on startup**
+Roles: Admin, Manager, User
+Default Admin user
+Default Categories
 
 ## Default Seed Credentials
 
@@ -111,6 +110,10 @@ A production-grade ASP.NET Core 8 REST API demonstrating enterprise patterns:
 
 ## Security Features
 
+### PostgreSQL Concurrency Control
+- Uses xmin system column instead of RowVersion
+- Prevents lost updates (optimistic concurrency)
+  
 ### JWT Access Token
 - `HS256` signed, 15-minute expiry (configurable)
 - Claims: `sub`, `email`, `jti`, `iat`, role claims
@@ -152,10 +155,10 @@ A production-grade ASP.NET Core 8 REST API demonstrating enterprise patterns:
 
 ## Database
 
-- **ORM**: EF Core 8 with SQL Server
-- **Optimistic Concurrency**: `RowVersion` on all entities
+- **ORM**: EF Core 8 with PostgreSQL. (Optional : SQL Server)
+- **Optimistic Concurrency**: `xmin` on all entities
 - **Soft Deletes**: Global EF query filters (transparent)
-- **Stored Procedures**: `usp_GetLowStockProducts`, `usp_GetProductsReport`, etc.
+- **Stored Procedures**: RefactoredPostgresStoreProcedure.sql
 - **Triggers**: Zero-price guard, auto OutOfStock on zero stock
 - **Indexes**: Covering, filtered, and composite indexes
 
@@ -166,7 +169,7 @@ A production-grade ASP.NET Core 8 REST API demonstrating enterprise patterns:
 ```json
 {
   "Jwt": {
-    "SecretKey": "CHANGE_THIS_IN_PRODUCTION",
+    "SecretKey": "AS-YOUR-WISH",
     "AccessTokenExpiryMinutes": "15",
     "RefreshTokenExpiryDays": "7"
   },
@@ -176,7 +179,7 @@ A production-grade ASP.NET Core 8 REST API demonstrating enterprise patterns:
 }
 ```
 
-> ⚠️ **Production**: Store `Jwt:SecretKey` in Azure Key Vault, AWS Secrets Manager, or environment variables — never in source control.
+> **Production**: Store `Jwt:SecretKey` in Azure Key Vault, AWS Secrets Manager, or environment variables — never in source control.
 
 ---
 
