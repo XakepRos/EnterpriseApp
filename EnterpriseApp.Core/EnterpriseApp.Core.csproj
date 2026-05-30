@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!--
+      Correct package: Microsoft.Extensions.Identity.Core (NOT Microsoft.AspNetCore.Identity.Core)
+      Required here so ApplicationUser : IdentityUser resolves to the same assembly
+      as IdentityDbContext<TUser> in Infrastructure, fixing the generic constraint error.
+    -->
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.10" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="8.0.0" />
+  </ItemGroup>
+</Project>

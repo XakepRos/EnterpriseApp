@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+logs/
+TestResults/
+publish/
+
+## Secrets — NEVER commit these
+appsettings.Production.json
+**/secrets.json
+.env
+
+## OS
+.DS_Store
+Thumbs.db
